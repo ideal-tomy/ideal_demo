@@ -3,10 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+type QuickAddChip = {
+  label: string;
+  value: string;
+  warning?: boolean;
+};
+
 export function QuickAdd() {
   const router = useRouter();
   const [input, setInput] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
+  const [chips, setChips] = useState<QuickAddChip[] | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -14,7 +21,8 @@ export function QuickAdd() {
     const trimmed = input.trim();
     if (!trimmed) return;
 
-    setMessage(null);
+    setChips(null);
+    setErrorMessage(null);
 
     startTransition(async () => {
       try {
@@ -26,19 +34,19 @@ export function QuickAdd() {
 
         const data = (await response.json()) as {
           error?: string;
-          task?: { title: string };
+          chips?: QuickAddChip[];
         };
 
         if (!response.ok) {
-          setMessage(data.error ?? "タスクの追加に失敗しました。");
+          setErrorMessage(data.error ?? "タスクの追加に失敗しました。");
           return;
         }
 
         setInput("");
-        setMessage(`追加しました: ${data.task?.title ?? trimmed}`);
+        setChips(data.chips ?? null);
         router.refresh();
       } catch {
-        setMessage("タスクの追加に失敗しました。");
+        setErrorMessage("タスクの追加に失敗しました。");
       }
     });
   }
@@ -66,10 +74,26 @@ export function QuickAdd() {
             {isPending ? "追加中..." : "追加"}
           </button>
         </div>
-        {message ? (
-          <p className="text-xs text-zinc-600" aria-live="polite">
-            {message}
+        {errorMessage ? (
+          <p className="text-xs text-red-600" aria-live="polite">
+            {errorMessage}
           </p>
+        ) : null}
+        {chips ? (
+          <div className="flex flex-wrap gap-2" aria-live="polite">
+            {chips.map((chip) => (
+              <span
+                key={`${chip.label}-${chip.value}`}
+                className={
+                  chip.warning
+                    ? "rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-900"
+                    : "rounded-full bg-zinc-200 px-2 py-1 text-xs text-zinc-800"
+                }
+              >
+                {chip.label}: {chip.value}
+              </span>
+            ))}
+          </div>
         ) : null}
       </form>
     </section>

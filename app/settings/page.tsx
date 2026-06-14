@@ -23,18 +23,23 @@ export default async function SettingsPage() {
         <section className="rounded-2xl border border-zinc-200 bg-white p-4">
           <p className="text-sm text-zinc-600">組織: {org?.name}</p>
           <p className="mt-1 text-sm text-zinc-600">プラン: {org?.plan_type ?? "free"}</p>
-          {profile.role === "owner" ? (
-            <div className="mt-3 flex gap-2">
-              <Link href="/settings/team" className="text-sm text-zinc-900 underline">
-                チーム管理
-              </Link>
-              <form action={startCheckout}>
-                <button type="submit" className="text-sm text-zinc-900 underline">
-                  Pro にアップグレード
-                </button>
-              </form>
-            </div>
-          ) : null}
+          <div className="mt-3 flex flex-wrap gap-3">
+            <Link href="/settings/issuer" className="text-sm text-zinc-900 underline">
+              発行者プロフィール
+            </Link>
+            {profile.role === "owner" ? (
+              <>
+                <Link href="/settings/team" className="text-sm text-zinc-900 underline">
+                  チーム管理
+                </Link>
+                <form action={startCheckout}>
+                  <button type="submit" className="text-sm text-zinc-900 underline">
+                    Pro にアップグレード
+                  </button>
+                </form>
+              </>
+            ) : null}
+          </div>
         </section>
 
         <section className="rounded-2xl border border-zinc-200 bg-white p-4">

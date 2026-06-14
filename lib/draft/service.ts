@@ -80,6 +80,7 @@ export async function createInvoiceDocument(params: {
       doc_type: "invoice",
       status: "draft",
       amount: params.amount,
+      payload: {},
       storage_path: storagePath,
       issued_at: new Date().toISOString().slice(0, 10),
     })

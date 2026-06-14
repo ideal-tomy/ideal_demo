@@ -2,6 +2,7 @@ import {
   createClientDomain,
   deleteClientDomain,
 } from "@/app/clients/[id]/actions";
+import { EmptyState } from "@/components/ui/EmptyState";
 import {
   DOMAIN_ENVIRONMENTS,
   formatDateJa,
@@ -37,64 +38,15 @@ export function ClientDomainsSection({
   return (
     <section className="mt-6">
       <h2 className="text-sm font-semibold text-zinc-900">ドメイン</h2>
-      <form
-        action={createClientDomain}
-        className="mt-3 space-y-2 rounded-2xl border border-zinc-200 bg-white p-4"
-      >
-        <input type="hidden" name="clientId" value={clientId} />
-        <input
-          name="hostname"
-          required
-          placeholder="example.com"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <select
-          name="environment"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        >
-          {DOMAIN_ENVIRONMENTS.map((env) => (
-            <option key={env.value} value={env.value}>
-              {env.label}
-            </option>
-          ))}
-        </select>
-        <input
-          name="registrar"
-          placeholder="レジストラ（お名前.com 等）"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="expiresAt"
-          type="date"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="sslExpiresAt"
-          type="date"
-          placeholder="SSL期限"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="dnsManagedBy"
-          placeholder="DNS管理（Cloudflare 等）"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="notes"
-          placeholder="メモ"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          className="rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white"
-        >
-          ドメインを追加
-        </button>
-      </form>
 
-      <ul className="mt-4 space-y-2">
+      <ul className="mt-3 space-y-2">
         {domains.length === 0 ? (
-          <li className="text-xs text-zinc-500">ドメインなし</li>
+          <li>
+            <EmptyState
+              title="ドメインがありません"
+              example="example.com · 更新日を入れると期限管理できます"
+            />
+          </li>
         ) : (
           domains.map((domain) => (
             <li
@@ -131,6 +83,62 @@ export function ClientDomainsSection({
           ))
         )}
       </ul>
+
+      <details className="mt-3 rounded-2xl border border-zinc-200 bg-white">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-zinc-700">
+          + ドメインを追加
+        </summary>
+        <form action={createClientDomain} className="space-y-2 border-t border-zinc-100 p-4">
+          <input type="hidden" name="clientId" value={clientId} />
+          <input
+            name="hostname"
+            required
+            placeholder="example.com"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <select
+            name="environment"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          >
+            {DOMAIN_ENVIRONMENTS.map((env) => (
+              <option key={env.value} value={env.value}>
+                {env.label}
+              </option>
+            ))}
+          </select>
+          <input
+            name="registrar"
+            placeholder="レジストラ（お名前.com 等）"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="expiresAt"
+            type="date"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="sslExpiresAt"
+            type="date"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="dnsManagedBy"
+            placeholder="DNS管理（Cloudflare 等）"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="notes"
+            placeholder="メモ"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white"
+          >
+            追加
+          </button>
+        </form>
+      </details>
     </section>
   );
 }

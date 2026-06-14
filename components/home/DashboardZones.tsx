@@ -1,4 +1,5 @@
 import { completeTask, snoozeTask } from "@/app/dashboard/actions";
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { TaskWithClient } from "@/lib/types";
 
 function formatDueDate(value: string | null): string {
@@ -46,15 +47,18 @@ function TaskCard({ task }: { task: TaskWithClient }) {
 type ZoneSectionProps = {
   title: string;
   tasks: TaskWithClient[];
-  emptyText: string;
+  emptyTitle: string;
+  emptyExample?: string;
 };
 
-function ZoneSection({ title, tasks, emptyText }: ZoneSectionProps) {
+function ZoneSection({ title, tasks, emptyTitle, emptyExample }: ZoneSectionProps) {
   return (
     <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
       <h2 className="text-sm font-semibold text-zinc-900">{title}</h2>
       {tasks.length === 0 ? (
-        <p className="mt-3 text-xs text-zinc-500">{emptyText}</p>
+        <div className="mt-3">
+          <EmptyState title={emptyTitle} example={emptyExample} />
+        </div>
       ) : (
         <div className="mt-3 space-y-2">
           {tasks.map((task) => (
@@ -74,7 +78,6 @@ type DashboardZonesProps = {
     draftCount: number;
     sentCount: number;
     overdueCount: number;
-    clientUnrepliedCount: number;
   };
 };
 
@@ -87,53 +90,58 @@ export function DashboardZones({
   const hasMoneyAlert =
     moneySummary.draftCount > 0 ||
     moneySummary.sentCount > 0 ||
-    moneySummary.overdueCount > 0 ||
-    moneySummary.clientUnrepliedCount > 0;
+    moneySummary.overdueCount > 0;
 
   return (
-    <div className="space-y-3">
-      <ZoneSection
-        title="今すぐ"
-        tasks={urgent}
-        emptyText="期限が迫ったタスクはありません"
-      />
-      <ZoneSection
-        title="重要"
-        tasks={important}
-        emptyText="重要タスクはありません"
-      />
-      <ZoneSection
-        title="要対応"
-        tasks={actionRequired}
-        emptyText="クライアント連絡などの要対応はありません"
-      />
-      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-        <h2 className="text-sm font-semibold text-amber-900">お金</h2>
-        {hasMoneyAlert ? (
-          <ul className="mt-3 space-y-1 text-sm text-amber-950">
-            {moneySummary.draftCount > 0 ? (
-              <li>未請求 {moneySummary.draftCount} 件</li>
-            ) : null}
-            {moneySummary.sentCount > 0 ? (
-              <li>入金待ち {moneySummary.sentCount} 件</li>
-            ) : null}
-            {moneySummary.overdueCount > 0 ? (
-              <li>期限超過 {moneySummary.overdueCount} 件</li>
-            ) : null}
-            {moneySummary.clientUnrepliedCount > 0 ? (
-              <li>クライアント未返信 {moneySummary.clientUnrepliedCount} 件</li>
-            ) : null}
-          </ul>
-        ) : (
-          <p className="mt-3 text-xs text-amber-800">請求・入金の問題はありません</p>
-        )}
-        <a
-          href="/documents"
-          className="mt-3 inline-block text-xs font-medium text-amber-900 underline"
-        >
-          請求・経費を確認 →
-        </a>
-      </section>
-    </div>
+    <details className="rounded-2xl border border-zinc-200 bg-white">
+      <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-zinc-700">
+        詳細ゾーン（今すぐ / 重要 / 要対応 / お金）
+      </summary>
+      <div className="space-y-3 border-t border-zinc-100 p-4">
+        <ZoneSection
+          title="今すぐ"
+          tasks={urgent}
+          emptyTitle="期限が迫ったタスクはありません"
+          emptyExample="QuickAdd で期限付きタスクを追加"
+        />
+        <ZoneSection
+          title="重要"
+          tasks={important}
+          emptyTitle="重要タスクはありません"
+        />
+        <ZoneSection
+          title="要対応"
+          tasks={actionRequired}
+          emptyTitle="要対応タスクはありません"
+          emptyExample="クライアント名付きで QuickAdd"
+        />
+        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <h2 className="text-sm font-semibold text-amber-900">お金</h2>
+          {hasMoneyAlert ? (
+            <ul className="mt-3 space-y-1 text-sm text-amber-950">
+              {moneySummary.draftCount > 0 ? (
+                <li>未請求 {moneySummary.draftCount} 件</li>
+              ) : null}
+              {moneySummary.sentCount > 0 ? (
+                <li>入金待ち {moneySummary.sentCount} 件</li>
+              ) : null}
+              {moneySummary.overdueCount > 0 ? (
+                <li>期限超過 {moneySummary.overdueCount} 件</li>
+              ) : null}
+            </ul>
+          ) : (
+            <div className="mt-3">
+              <EmptyState title="請求・入金の問題はありません" />
+            </div>
+          )}
+          <a
+            href="/documents"
+            className="mt-3 inline-block text-xs font-medium text-amber-900 underline"
+          >
+            請求・経費を確認 →
+          </a>
+        </section>
+      </div>
+    </details>
   );
 }

@@ -183,3 +183,30 @@ export async function deleteClientService(serviceId: string, clientId: string) {
   if (error) throw error;
   revalidatePath(`/clients/${clientId}`);
 }
+
+export async function updateClientProfile(formData: FormData) {
+  const profile = await getProfile();
+  if (!profile) throw new Error("Unauthorized");
+
+  const clientId = str(formData, "clientId");
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("clients")
+    .update({
+      email: optionalStr(formData, "email"),
+      primary_website: optionalStr(formData, "primaryWebsite"),
+      notes: optionalStr(formData, "notes"),
+      billing_notes: optionalStr(formData, "billingNotes"),
+      billing_recipient: optionalStr(formData, "billingRecipient"),
+      billing_postal_code: optionalStr(formData, "billingPostalCode"),
+      billing_address: optionalStr(formData, "billingAddress"),
+    })
+    .eq("id", clientId)
+    .eq("organization_id", profile.organization_id);
+
+  if (error) throw error;
+  revalidatePath(`/clients/${clientId}`);
+  revalidatePath("/clients");
+  revalidatePath("/dashboard");
+}

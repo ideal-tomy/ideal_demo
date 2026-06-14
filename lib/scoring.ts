@@ -42,7 +42,7 @@ export function focusScore(
 
 export function isDashboardTask(task: Task): boolean {
   if (task.status === "done" || task.is_outsourced) return false;
-  if (task.source === "gmail" && !task.client_id) return false;
+  if (task.source === "gmail") return false;
   return true;
 }
 
@@ -80,9 +80,9 @@ function isImportant(task: Task, now: Date): boolean {
 }
 
 function isActionRequired(task: Task): boolean {
-  if (task.client_id && task.source !== "gmail") return true;
-  if (task.client_id && task.source === "gmail") return true;
-  if (task.title.includes("LINE") || task.title.includes("返信")) return true;
+  if (task.source === "gmail") return false;
+  if (task.client_id) return true;
+  if (task.title.includes("LINE")) return true;
   return task.status === "inbox" && task.client_id !== null;
 }
 
@@ -155,8 +155,12 @@ export function buildDashboardSummary(tasks: Task[], now = new Date()): {
   return {
     activeCount: active.length,
     overdueCount: overdue.length,
-    inboxCount: tasks.filter((t) => t.status === "inbox").length,
-    todoCount: tasks.filter((t) => t.status === "todo" || t.status === "doing")
-      .length,
+    inboxCount: tasks.filter(
+      (t) => t.status === "inbox" && isDashboardTask(t),
+    ).length,
+    todoCount: tasks.filter(
+      (t) =>
+        (t.status === "todo" || t.status === "doing") && isDashboardTask(t),
+    ).length,
   };
 }

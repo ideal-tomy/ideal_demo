@@ -53,32 +53,17 @@ export default async function ClientsPage() {
 
         <form
           action={createClientRecord}
-          className="mt-4 space-y-2 rounded-2xl border border-zinc-200 bg-white p-4"
+          className="mt-4 flex gap-2 rounded-2xl border border-zinc-200 bg-white p-4"
         >
           <input
             name="name"
             required
-            placeholder="クライアント名"
-            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-          />
-          <input
-            name="email"
-            placeholder="代表メール（Gmail連携用）"
-            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-          />
-          <input
-            name="phone"
-            placeholder="電話"
-            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-          />
-          <input
-            name="primaryWebsite"
-            placeholder="代表サイト URL（任意）"
-            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+            placeholder="例: 西川工業"
+            className="min-w-0 flex-1 rounded-xl border border-zinc-200 px-3 py-2 text-sm"
           />
           <button
             type="submit"
-            className="rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white"
+            className="shrink-0 rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white"
           >
             追加
           </button>

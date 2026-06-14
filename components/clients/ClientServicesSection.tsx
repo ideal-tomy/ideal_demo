@@ -2,6 +2,7 @@ import {
   createClientService,
   deleteClientService,
 } from "@/app/clients/[id]/actions";
+import { EmptyState } from "@/components/ui/EmptyState";
 import {
   SERVICE_PROVIDERS,
   SERVICE_TYPES,
@@ -24,105 +25,15 @@ export function ClientServicesSection({
   return (
     <section className="mt-6">
       <h2 className="text-sm font-semibold text-zinc-900">利用サービス</h2>
-      <form
-        action={createClientService}
-        className="mt-3 space-y-2 rounded-2xl border border-zinc-200 bg-white p-4"
-      >
-        <input type="hidden" name="clientId" value={clientId} />
-        <select
-          name="provider"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        >
-          {SERVICE_PROVIDERS.map((p) => (
-            <option key={p.value} value={p.value}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-        <select
-          name="serviceType"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        >
-          {SERVICE_TYPES.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-        <input
-          name="label"
-          required
-          placeholder="例: 本番サイト / 管理画面"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="accountName"
-          placeholder="アカウント名 / org / project"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="adminUrl"
-          placeholder="管理画面 URL"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="loginUrl"
-          placeholder="ログイン URL"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="username"
-          placeholder="ログインID"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="passwordHint"
-          placeholder="パスワードのヒント（本体は保存しない）"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <select
-          name="relatedDomainId"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        >
-          <option value="">関連ドメインなし</option>
-          {domains.map((domain) => (
-            <option key={domain.id} value={domain.id}>
-              {domain.hostname}
-            </option>
-          ))}
-        </select>
-        <input
-          name="plan"
-          placeholder="プラン（Pro 等）"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="monthlyCost"
-          type="number"
-          placeholder="月額（円）"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="renewsAt"
-          type="date"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <input
-          name="notes"
-          placeholder="メモ"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          className="rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white"
-        >
-          サービスを追加
-        </button>
-      </form>
 
-      <ul className="mt-4 space-y-2">
+      <ul className="mt-3 space-y-2">
         {services.length === 0 ? (
-          <li className="text-xs text-zinc-500">サービスなし</li>
+          <li>
+            <EmptyState
+              title="サービスがありません"
+              example="Cloudflare DNS / Vercel 本番 / GitHub リポジトリ"
+            />
+          </li>
         ) : (
           services.map((service) => {
             const relatedDomain = domains.find(
@@ -214,6 +125,104 @@ export function ClientServicesSection({
           })
         )}
       </ul>
+
+      <details className="mt-3 rounded-2xl border border-zinc-200 bg-white">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-zinc-700">
+          + サービスを追加
+        </summary>
+        <form action={createClientService} className="space-y-2 border-t border-zinc-100 p-4">
+          <input type="hidden" name="clientId" value={clientId} />
+          <select
+            name="provider"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          >
+            {SERVICE_PROVIDERS.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+          <select
+            name="serviceType"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          >
+            {SERVICE_TYPES.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+          <input
+            name="label"
+            required
+            placeholder="例: 本番サイト / 管理画面"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="accountName"
+            placeholder="アカウント名 / org / project"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="adminUrl"
+            placeholder="管理画面 URL"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="loginUrl"
+            placeholder="ログイン URL"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="username"
+            placeholder="ログインID"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="passwordHint"
+            placeholder="パスワードのヒント（本体は保存しない）"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <select
+            name="relatedDomainId"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          >
+            <option value="">関連ドメインなし</option>
+            {domains.map((domain) => (
+              <option key={domain.id} value={domain.id}>
+                {domain.hostname}
+              </option>
+            ))}
+          </select>
+          <input
+            name="plan"
+            placeholder="プラン（Pro 等）"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="monthlyCost"
+            type="number"
+            placeholder="月額（円）"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="renewsAt"
+            type="date"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <input
+            name="notes"
+            placeholder="メモ"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white"
+          >
+            追加
+          </button>
+        </form>
+      </details>
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { Task } from "@/lib/types";
 
 type ClientTasksSectionProps = {
@@ -11,7 +12,14 @@ export function ClientTasksSection({ tasks }: ClientTasksSectionProps) {
       <h2 className="text-sm font-semibold text-zinc-900">未完了タスク</h2>
       <ul className="mt-2 space-y-2">
         {tasks.length === 0 ? (
-          <li className="text-xs text-zinc-500">タスクなし</li>
+          <li>
+            <EmptyState
+              title="未完了タスクがありません"
+              description="ホームの QuickAdd から依頼を追加できます"
+              actionLabel="ダッシュボードへ"
+              actionHref="/dashboard"
+            />
+          </li>
         ) : (
           tasks.map((task) => (
             <li

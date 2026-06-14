@@ -9,37 +9,15 @@ export async function createClientRecord(formData: FormData) {
 
   const supabase = await createClient();
   const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim() || null;
-  const phone = String(formData.get("phone") ?? "").trim() || null;
-  const primaryWebsite =
-    String(formData.get("primaryWebsite") ?? "").trim() || null;
+  if (!name) throw new Error("Name is required");
 
-  const { data: inserted, error } = await supabase
-    .from("clients")
-    .insert({
-      organization_id: profile.organization_id,
-      name,
-      email,
-      phone,
-      primary_website: primaryWebsite,
-      contract_status: "active",
-    })
-    .select("id")
-    .single();
+  const { error } = await supabase.from("clients").insert({
+    organization_id: profile.organization_id,
+    name,
+    contract_status: "active",
+  });
 
   if (error) throw error;
-
-  if (inserted && (email || phone)) {
-    await supabase.from("client_contacts").insert({
-      organization_id: profile.organization_id,
-      client_id: inserted.id,
-      name,
-      email,
-      phone,
-      is_primary: true,
-      is_billing: true,
-    });
-  }
   revalidatePath("/clients");
   revalidatePath("/dashboard");
 }

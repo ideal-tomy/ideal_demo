@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { buildClientEmailMapFromRows } from "@/lib/clients/email-map";
 import { buildMoneyAlertData, buildClientStripItems } from "@/lib/dashboard/data";
 import { focusScore } from "@/lib/scoring";
+import { getTodayTasks } from "@/lib/scoring/today";
 import type { CalendarEventSummary, DocumentWithClient, Task } from "@/lib/types";
 
 const now = new Date("2026-06-13T09:00:00.000Z");
@@ -57,5 +58,11 @@ const emailMap = buildClientEmailMapFromRows(
 assert.equal(emailMap.get("owner@example.com"), "c1");
 assert.equal(emailMap.get("tech@example.com"), "c1");
 assert.equal(emailMap.get("other@example.com"), "c2");
+
+const today = getTodayTasks([task], now, calendarEvents, 7);
+assert.ok(today.length >= 1);
+assert.equal(today[0].task.id, "t1");
+assert.ok(today[0].reason.length > 0);
+assert.ok(today.length <= 7);
 
 console.log("Phase 2 core verification passed.");

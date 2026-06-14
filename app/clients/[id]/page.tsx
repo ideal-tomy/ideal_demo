@@ -59,12 +59,13 @@ export default async function ClientDetailPage({
       .eq("organization_id", profile.organization_id)
       .order("provider")
       .order("created_at", { ascending: false }),
-    supabase
-      .from("tasks")
-      .select("*")
-      .eq("client_id", id)
-      .eq("organization_id", profile.organization_id)
-      .neq("status", "done")
+      supabase
+        .from("tasks")
+        .select("*")
+        .eq("client_id", id)
+        .eq("organization_id", profile.organization_id)
+        .neq("source", "gmail")
+        .neq("status", "done")
       .order("created_at", { ascending: false }),
   ]);
 

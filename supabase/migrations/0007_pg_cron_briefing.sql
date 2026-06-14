@@ -4,7 +4,22 @@
 create extension if not exists pg_cron with schema pg_catalog;
 create extension if not exists pg_net with schema extensions;
 
--- Replace YOUR_APP_URL and YOUR_CRON_SECRET before running in production.
+-- Document recurrence cron (JST 7:00 = UTC 22:00 previous day)
+-- select cron.schedule(
+--   'document-recurrence-drafts',
+--   '0 22 * * *',
+--   $$
+--   select net.http_post(
+--     url := 'https://YOUR_APP_URL/api/documents/recurrence',
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'Authorization', 'Bearer YOUR_CRON_SECRET'
+--     ),
+--     body := '{}'::jsonb
+--   );
+--   $$
+-- );
+
 -- select cron.schedule(
 --   'morning-briefing',
 --   '0 21 * * *',

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { updateTaskMeta, updateTaskStatus } from "@/app/tasks/actions";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { createClient, getProfile } from "@/lib/supabase/server";
 
 const columns = ["inbox", "todo", "doing", "done"] as const;
@@ -34,13 +35,15 @@ export default async function TasksPage() {
   if (error) throw error;
   if (clientsError) throw clientsError;
 
+  const visibleTasks = (tasks ?? []).filter((task) => task.source !== "gmail");
+
   return (
     <div className="min-h-full bg-zinc-50 pb-24">
       <div className="mx-auto max-w-6xl px-4 py-4">
         <h1 className="text-2xl font-semibold text-zinc-900">タスク整理</h1>
         <div className="mt-4 grid gap-4 md:grid-cols-4">
           {columns.map((column) => {
-            const columnTasks = (tasks ?? []).filter(
+            const columnTasks = visibleTasks.filter(
               (task) => task.status === column,
             );
             return (
@@ -52,6 +55,14 @@ export default async function TasksPage() {
                   {columnLabels[column]}
                 </h2>
                 <div className="space-y-3">
+                  {columnTasks.length === 0 && column === "inbox" ? (
+                    <EmptyState
+                      title="Inbox は空です"
+                      description="ホームの QuickAdd からタスクを追加"
+                      actionLabel="ダッシュボードへ"
+                      actionHref="/dashboard"
+                    />
+                  ) : null}
                   {columnTasks.map((task) => (
                     <article
                       key={task.id}

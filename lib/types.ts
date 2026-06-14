@@ -25,6 +25,9 @@ export type Client = {
   legal_name: string | null;
   primary_website: string | null;
   billing_notes: string | null;
+  billing_postal_code: string | null;
+  billing_address: string | null;
+  billing_recipient: string | null;
   contract_status: string | null;
   notes: string | null;
   last_contact_at: string | null;
@@ -141,6 +144,17 @@ export type ParsedQuickAdd = {
   is_outsourced: boolean;
 };
 
+export type QuickAddParsedResult = {
+  title: string;
+  client_name: string | null;
+  client_id: string | null;
+  client_matched: boolean;
+  due_date: string | null;
+  priority: number;
+  is_outsourced: boolean;
+  status: string;
+};
+
 export type DashboardSummary = {
   activeCount: number;
   overdueCount: number;
@@ -179,17 +193,61 @@ export type Document = {
   id: string;
   organization_id: string;
   client_id: string | null;
+  template_id: string | null;
   doc_type: string;
   status: string;
+  document_number: string | null;
+  title: string | null;
+  payload: Record<string, unknown>;
+  period_label: string | null;
   amount: number | null;
   due_date: string | null;
   storage_path: string | null;
   issued_at: string | null;
+  gmail_draft_id: string | null;
+  sent_at: string | null;
   created_at: string;
 };
 
 export type DocumentWithClient = Document & {
   clients: Pick<Client, "name"> | null;
+};
+
+export type IssuerProfile = {
+  id: string;
+  organization_id: string;
+  company_name: string;
+  representative_name: string | null;
+  postal_code: string | null;
+  address: string | null;
+  invoice_reg_number: string | null;
+  bank_name: string | null;
+  bank_branch: string | null;
+  bank_account_type: string | null;
+  bank_account_number: string | null;
+  bank_account_holder: string | null;
+  default_notes: string[] | null;
+  created_at: string;
+};
+
+export type DocumentTemplate = {
+  id: string;
+  organization_id: string;
+  client_id: string | null;
+  doc_type: string;
+  layout_key: string;
+  name: string;
+  default_payload: Record<string, unknown>;
+  email_template: { subject: string; body: string } | null;
+  recurrence: {
+    frequency: string;
+    issue_day_of_month: number;
+    payment_due_day_of_month?: number;
+    timezone?: string;
+  } | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
 };
 
 export type MoneyAlertData = {
@@ -204,6 +262,8 @@ export type MoneyAlertData = {
     status: string;
     amount: number | null;
     dueDate: string | null;
+    title: string | null;
+    documentNumber: string | null;
   }>;
 };
 

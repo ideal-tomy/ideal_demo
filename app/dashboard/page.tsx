@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
 import { CompactStats } from "@/components/home/CompactStats";
 import { DashboardZones } from "@/components/home/DashboardZones";
+import { EmailCheckNotice } from "@/components/home/EmailCheckNotice";
 import { HubCards } from "@/components/home/HubCards";
 import { QuickAdd } from "@/components/home/QuickAdd";
 import { SyncStatusBanner } from "@/components/home/SyncStatusBanner";
+import { TodaySection } from "@/components/home/TodaySection";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { buildMoneyAlertData } from "@/lib/dashboard/data";
 import { getSyncState, syncIfStale } from "@/lib/google/sync";
@@ -13,6 +15,7 @@ import {
   getImportantTasks,
   getUrgentTasks,
 } from "@/lib/scoring";
+import { getTodayTasks } from "@/lib/scoring/today";
 import { createClient, getProfile } from "@/lib/supabase/server";
 import type {
   CalendarEventSummary,
@@ -86,18 +89,12 @@ export default async function DashboardPage() {
     syncState?.unreplied_count ?? 0,
   );
 
-  const urgent = mapTasks(
-    getUrgentTasks(plainTasks, now, calendarEvents),
-    taskRows,
-  );
-  const important = mapTasks(
-    getImportantTasks(plainTasks, now, calendarEvents),
-    taskRows,
-  );
-  const actionRequired = mapTasks(
-    getActionRequiredTasks(plainTasks, now, calendarEvents),
-    taskRows,
-  );
+  const todayItems = getTodayTasks(plainTasks, now, calendarEvents, 7)
+    .map((item) => {
+      const task = taskRows.find((row) => row.id === item.task.id);
+      return task ? { item, task } : null;
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
 
   return (
     <div className="min-h-full bg-zinc-50 pb-24">
@@ -111,6 +108,9 @@ export default async function DashboardPage() {
 
         <QuickAdd />
         <SyncStatusBanner errors={syncErrors} />
+        <EmailCheckNotice unrepliedCount={syncState?.unreplied_count ?? 0} />
+
+        <TodaySection items={todayItems} totalActive={summary.activeCount} />
 
         <HubCards
           taskCount={summary.activeCount}
@@ -123,14 +123,19 @@ export default async function DashboardPage() {
         />
 
         <DashboardZones
-          urgent={urgent}
-          important={important}
-          actionRequired={actionRequired}
+          urgent={mapTasks(getUrgentTasks(plainTasks, now, calendarEvents), taskRows)}
+          important={mapTasks(
+            getImportantTasks(plainTasks, now, calendarEvents),
+            taskRows,
+          )}
+          actionRequired={mapTasks(
+            getActionRequiredTasks(plainTasks, now, calendarEvents),
+            taskRows,
+          )}
           moneySummary={{
             draftCount: moneyAlert.draftCount,
             sentCount: moneyAlert.sentCount,
             overdueCount: moneyAlert.overdueCount,
-            clientUnrepliedCount: moneyAlert.unrepliedCount,
           }}
         />
       </div>

@@ -101,31 +101,8 @@ export async function runGoogleSync(params: {
     console.error("[google-sync] state:", message);
   }
 
-  for (const thread of unrepliedThreads.slice(0, 10)) {
-    if (!thread.clientId) continue;
-
-    const externalRef = `gmail:${thread.threadId}`;
-    const { data: existing } = await admin
-      .from("tasks")
-      .select("id")
-      .eq("organization_id", params.organizationId)
-      .eq("external_ref", externalRef)
-      .maybeSingle();
-
-    if (existing) continue;
-
-    await admin.from("tasks").insert({
-      organization_id: params.organizationId,
-      client_id: thread.clientId,
-      title: `返信: ${thread.subject}`,
-      description: thread.snippet,
-      status: "inbox",
-      source: "gmail",
-      external_ref: externalRef,
-      priority: 1,
-      importance: 2,
-    });
-  }
+  // Gmail threads are synced for counts and last_contact_at only — no task rows.
+  // (Subjects/snippets stay out of the task board; see EmailCheckNotice on dashboard.)
 
   return {
     unrepliedCount: unrepliedThreads.length,

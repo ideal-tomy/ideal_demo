@@ -144,3 +144,60 @@ export async function createDraftReply(
 
   return data.id ?? null;
 }
+
+function encodeSubject(subject: string): string {
+  const encoded = Buffer.from(subject, "utf-8").toString("base64");
+  return `=?UTF-8?B?${encoded}?=`;
+}
+
+export async function createDraftWithAttachment(
+  auth: GoogleAuthClient,
+  params: {
+    to: string;
+    subject: string;
+    body: string;
+    attachment: { filename: string; content: Buffer; mimeType: string };
+  },
+) {
+  const gmail = google.gmail({ version: "v1", auth });
+  const boundary = `mixed_${Date.now()}`;
+  const attachmentBase64 = params.attachment.content
+    .toString("base64")
+    .replace(/.{76}/g, "$&\r\n");
+
+  const message = [
+    `To: ${params.to}`,
+    `Subject: ${encodeSubject(params.subject)}`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/mixed; boundary="${boundary}"`,
+    "",
+    `--${boundary}`,
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: 7bit",
+    "",
+    params.body,
+    "",
+    `--${boundary}`,
+    `Content-Type: ${params.attachment.mimeType}; name="${params.attachment.filename}"`,
+    `Content-Disposition: attachment; filename="${params.attachment.filename}"`,
+    "Content-Transfer-Encoding: base64",
+    "",
+    attachmentBase64,
+    `--${boundary}--`,
+  ].join("\r\n");
+
+  const encoded = Buffer.from(message)
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+  const { data } = await gmail.users.drafts.create({
+    userId: "me",
+    requestBody: {
+      message: { raw: encoded },
+    },
+  });
+
+  return data.id ?? null;
+}

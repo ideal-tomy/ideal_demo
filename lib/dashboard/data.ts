@@ -21,6 +21,8 @@ export function buildMoneyAlertData(
       status: doc.status,
       amount: doc.amount,
       dueDate: doc.due_date,
+      title: doc.title,
+      documentNumber: doc.document_number,
     }));
 
   const overdueCount = documents.filter(

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { parseQuickAdd } from "@/lib/ai/claude";
 import { matchClientByName } from "@/lib/clients/match";
 import { createClient, getProfile } from "@/lib/supabase/server";
-import type { ParsedQuickAdd, Task } from "@/lib/types";
+import type { ParsedQuickAdd, QuickAddParsedResult, Task } from "@/lib/types";
 
 function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -36,6 +36,20 @@ function normalizeParsed(parsed: ParsedQuickAdd, rawInput: string): ParsedQuickA
     priority: parsed.priority ?? 2,
     is_outsourced: Boolean(parsed.is_outsourced),
   };
+}
+
+function formatDueLabel(value: string | null): string | null {
+  if (!value) return null;
+  return new Intl.DateTimeFormat("ja-JP", {
+    month: "short",
+    day: "numeric",
+  }).format(new Date(value));
+}
+
+function priorityLabel(priority: number): string {
+  if (priority === 1) return "優先: 高";
+  if (priority === 3) return "優先: 低";
+  return "優先: 中";
 }
 
 export async function POST(request: Request) {
@@ -81,6 +95,8 @@ export async function POST(request: Request) {
       };
 
   const clientId = matchClientByName(payload.client_name, clients ?? []);
+  const matchedClient = (clients ?? []).find((c) => c.id === clientId);
+
   const insertPayload = parsed
     ? {
         organization_id: profile.organization_id,
@@ -108,5 +124,30 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: insertError.message }, { status: 500 });
   }
 
-  return NextResponse.json({ task });
+  const parsedResult: QuickAddParsedResult = {
+    title: payload.title,
+    client_name: matchedClient?.name ?? payload.client_name,
+    client_id: clientId,
+    client_matched: Boolean(clientId),
+    due_date: payload.due_date,
+    priority: payload.priority ?? 2,
+    is_outsourced: payload.is_outsourced,
+    status: "inbox",
+  };
+
+  return NextResponse.json({
+    task,
+    parsed: parsedResult,
+    chips: [
+      { label: "タスク", value: payload.title },
+      clientId
+        ? { label: "クライアント", value: matchedClient?.name ?? payload.client_name ?? "" }
+        : { label: "クライアント", value: "未紐付け", warning: true },
+      payload.due_date
+        ? { label: "期限", value: formatDueLabel(payload.due_date) ?? payload.due_date }
+        : null,
+      { label: "優先度", value: priorityLabel(payload.priority ?? 2) },
+      { label: "ステータス", value: "Inbox" },
+    ].filter(Boolean),
+  });
 }
