@@ -60,9 +60,9 @@ export function HubCards({
         </p>
         <h3 className="mt-2 text-lg font-semibold text-zinc-900">案件・ブックマーク</h3>
         <p className="mt-2 text-sm text-zinc-600">
-          登録 {clientCount} 件 · ログイン/SaaS情報を管理
+          登録 {clientCount} 件 · 連絡先・ドメイン・サービス
         </p>
-        <p className="mt-3 text-xs text-zinc-500">客先アカウント一覧 →</p>
+        <p className="mt-3 text-xs text-zinc-500">案件ハブ →</p>
       </Link>
     </section>
   );

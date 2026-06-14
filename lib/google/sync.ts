@@ -6,6 +6,7 @@ import {
   type UnrepliedThread,
 } from "@/lib/google/gmail";
 import { importGoogleTasks } from "@/lib/google/tasks";
+import { buildClientEmailMap } from "@/lib/clients/email-map";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type SyncResult = {
@@ -42,17 +43,7 @@ export async function runGoogleSync(params: {
   const errors: string[] = [];
 
   const admin = createAdminClient();
-  const { data: clients } = await admin
-    .from("clients")
-    .select("id, email")
-    .eq("organization_id", params.organizationId);
-
-  const clientEmailMap = new Map<string, string>();
-  for (const client of clients ?? []) {
-    if (client.email) {
-      clientEmailMap.set(client.email.toLowerCase(), client.id);
-    }
-  }
+  const clientEmailMap = await buildClientEmailMap(params.organizationId);
 
   const [calendarResult, gmailResult, tasksResult] = await Promise.all([
     safeSyncPart("calendar", () => fetchUpcomingEvents(auth, 3), []),

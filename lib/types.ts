@@ -22,10 +22,93 @@ export type Client = {
   name: string;
   email: string | null;
   phone: string | null;
+  legal_name: string | null;
+  primary_website: string | null;
+  billing_notes: string | null;
   contract_status: string | null;
   notes: string | null;
   last_contact_at: string | null;
   created_at: string;
+};
+
+export type ClientContact = {
+  id: string;
+  organization_id: string;
+  client_id: string;
+  name: string;
+  role: string | null;
+  email: string | null;
+  phone: string | null;
+  line_id: string | null;
+  is_primary: boolean;
+  is_billing: boolean;
+  notes: string | null;
+  created_at: string;
+};
+
+export type ClientDomain = {
+  id: string;
+  organization_id: string;
+  client_id: string;
+  hostname: string;
+  environment: string;
+  registrar: string | null;
+  expires_at: string | null;
+  ssl_expires_at: string | null;
+  dns_managed_by: string | null;
+  status: string;
+  notes: string | null;
+  created_at: string;
+};
+
+export type ClientServiceProvider =
+  | "cloudflare"
+  | "vercel"
+  | "github"
+  | "supabase"
+  | "stripe"
+  | "other";
+
+export type ClientServiceType =
+  | "hosting"
+  | "dns"
+  | "cdn"
+  | "repo"
+  | "cms"
+  | "analytics"
+  | "login"
+  | "saas"
+  | "other";
+
+export type ClientService = {
+  id: string;
+  organization_id: string;
+  client_id: string;
+  label: string;
+  url: string | null;
+  username: string | null;
+  password_hint: string | null;
+  category: string;
+  provider: ClientServiceProvider | string | null;
+  service_type: ClientServiceType | string;
+  account_name: string | null;
+  admin_url: string | null;
+  login_url: string | null;
+  related_domain_id: string | null;
+  plan: string | null;
+  monthly_cost: number | null;
+  renews_at: string | null;
+  metadata: Record<string, unknown>;
+  notes: string | null;
+  created_at: string;
+};
+
+export type ClientListItem = Client & {
+  domainCount: number;
+  serviceCount: number;
+  openTaskCount: number;
+  primaryDomain: string | null;
+  serviceProviders: string[];
 };
 
 export type Task = {
@@ -80,19 +163,6 @@ export type UnrepliedThread = {
   snippet: string;
   internalDate: string;
   clientId: string | null;
-};
-
-export type ClientAsset = {
-  id: string;
-  organization_id: string;
-  client_id: string;
-  label: string;
-  url: string | null;
-  username: string | null;
-  password_hint: string | null;
-  category: string;
-  notes: string | null;
-  created_at: string;
 };
 
 export type GoogleSyncState = {

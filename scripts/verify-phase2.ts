@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { buildClientEmailMapFromRows } from "@/lib/clients/email-map";
 import { buildMoneyAlertData, buildClientStripItems } from "@/lib/dashboard/data";
 import { focusScore } from "@/lib/scoring";
 import type { CalendarEventSummary, DocumentWithClient, Task } from "@/lib/types";
@@ -45,5 +46,16 @@ const strip = buildClientStripItems(
   [] as DocumentWithClient[],
 );
 assert.equal(strip[0].openTaskCount, 1);
+
+const emailMap = buildClientEmailMapFromRows(
+  [{ id: "c1", email: "owner@example.com" }],
+  [
+    { client_id: "c1", email: "tech@example.com" },
+    { client_id: "c2", email: "other@example.com" },
+  ],
+);
+assert.equal(emailMap.get("owner@example.com"), "c1");
+assert.equal(emailMap.get("tech@example.com"), "c1");
+assert.equal(emailMap.get("other@example.com"), "c2");
 
 console.log("Phase 2 core verification passed.");
