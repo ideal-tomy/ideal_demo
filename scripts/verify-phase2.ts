@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { buildMoneyAlertData, buildClientStripItems } from "@/lib/dashboard/data";
+import { focusScore } from "@/lib/scoring";
+import type { CalendarEventSummary, DocumentWithClient, Task } from "@/lib/types";
+
+const now = new Date("2026-06-13T09:00:00.000Z");
+const calendarEvents: CalendarEventSummary[] = [
+  {
+    id: "evt-1",
+    summary: "打合せ",
+    start: "2026-06-13T09:30:00.000Z",
+    end: "2026-06-13T10:30:00.000Z",
+  },
+];
+
+const task: Task = {
+  id: "t1",
+  organization_id: "org",
+  client_id: null,
+  title: "見積提出",
+  description: null,
+  due_date: "2026-06-13T09:15:00.000Z",
+  priority: 1,
+  importance: 2,
+  status: "todo",
+  is_outsourced: false,
+  assigned_to: null,
+  source: "manual",
+  external_ref: null,
+  created_at: now.toISOString(),
+  completed_at: null,
+};
+
+assert.ok(
+  focusScore(task, now, calendarEvents) >
+    focusScore({ ...task, due_date: "2026-06-20T00:00:00.000Z" }, now, calendarEvents),
+);
+
+const money = buildMoneyAlertData([], 2);
+assert.equal(money.unrepliedCount, 2);
+
+const strip = buildClientStripItems(
+  [{ id: "c1", name: "西川工業", last_contact_at: null }],
+  [{ ...task, client_id: "c1" }],
+  [] as DocumentWithClient[],
+);
+assert.equal(strip[0].openTaskCount, 1);
+
+console.log("Phase 2 core verification passed.");

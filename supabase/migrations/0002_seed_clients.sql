@@ -1,0 +1,2 @@
+-- Optional seed: run after first login creates an organization.
+-- Sample clients are inserted in auth bootstrap (lib/auth/bootstrap.ts).

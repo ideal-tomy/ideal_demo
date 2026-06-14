@@ -1,0 +1,17 @@
+{
+  "name": "Business OS",
+  "short_name": "BusinessOS",
+  "description": "個人用業務統合ダッシュボード",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#18181b",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}
